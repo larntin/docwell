@@ -18,7 +18,7 @@
 
 - 候选超过 3 篇时先收窄检索词；收窄后仍都与任务直接相关，就都全文读。
 - **检索完成之前，不要开始实现、排错或新建文档。**
-- 执行某个工作包（`WPxx`）时，固定顺序：先读 `<docs>/tasks/WPxx/README.md` → 再读其引用的 `<docs>/design/` 与 `<docs>/adr/` → 核对前置依赖状态。
+- 执行某个工作包（`WPxxxx`）时，固定顺序：先读 `<docs>/tasks/WPxxxx/README.md` → 再读其引用的 `<docs>/design/` 与 `<docs>/adr/` → 核对前置依赖状态。
 
 ## 2. 权威位置总览
 
@@ -29,7 +29,7 @@
 | `<docs>/NN-*.md`（`00`～`09`） | 项目级总纲：概述、总体架构、公共数据模型与接口规范、技术选型、开发规约、实施路线 | 根 `README.md` 或 `<docs>/00-项目概述.md` |
 | `<docs>/adr/NNNN-*.md` | **架构决策记录（ADR）**：不可逆或高影响选型，含背景、决策、备选方案、后果、状态（提议/已采纳/已废弃）与取代关系 | `<docs>/adr/README.md` |
 | `<docs>/design/NN-*.md` | **按领域/模块拆分的详细设计**（编号 `10` 起），每篇须含「假设 / 非目标 / 开放问题」三节 | `<docs>/design/README.md` |
-| `<docs>/tasks/WPxx/README.md` | **工作包台账与验收门禁**：目标、范围/不做、依赖、核心验收标准、执行记录 | `<docs>/tasks/README.md` |
+| `<docs>/tasks/WPxxxx/README.md` | **工作包台账与验收门禁**（四位编号，`WP0000` 起递增）：目标、范围/不做、依赖、核心验收标准、执行记录 | `<docs>/tasks/README.md` |
 | `<docs>/runbooks/*.md` | 本地开发环境、运维手册、故障排查与应急预案 | `<docs>/runbooks/README.md` |
 | 根 `AGENTS.md` / `CLAUDE.md` | 读任何文件前必须先知道的元规则与硬约束，不放具体业务知识（单源维护） | — |
 | `<模块>/README.md` | 该服务/包的对外契约、配置项与本地运行方法，不复述全局知识 | — |
@@ -57,13 +57,13 @@
 
 | 层级 | 落点 | 定位与内容粒度 | 入库策略 |
 |---|---|---|---|
-| **第 1 层 · durable（持久权威）** | `<docs>/`（总纲、`adr/`、`design/`、`tasks/WPxx/README.md`、`runbooks/`） | 宏观架构、不可逆决策、模块设计边界、**工作包级目标/范围/依赖/验收门禁与执行摘要**。绝不写具体函数签名与逐行 TDD 步骤 | 必入库 |
+| **第 1 层 · durable（持久权威）** | `<docs>/`（总纲、`adr/`、`design/`、`tasks/WPxxxx/README.md`、`runbooks/`） | 宏观架构、不可逆决策、模块设计边界、**工作包级目标/范围/依赖/验收门禁与执行摘要**。绝不写具体函数签名与逐行 TDD 步骤 | 必入库 |
 | **第 2 层 · working（施工过程稿）** | 第 5 节已登记的工作区（如 `superpowers/{specs,plans,notes}/`、`.superpowers/`） | **单次功能评审稿（spec）与单个 WP 动手写代码前的细粒度 TDD 施工计划（plan）**——精确到文件路径、函数签名、失败测试断言、分步命令。完工后把稳定结论与验收结果回填至 `<docs>/` | 按第 5 节登记决定入库或 gitignore |
 | **第 3 层 · ephemeral（一次性产物）** | 项目根 `.tmp/`（必进 `.gitignore`） | 当前 session 消化即扔的 grep 缓存、日志草稿、临时截图、子代理中间文本 | **绝不入库** |
 
 **上下游衔接闭环**：
-1. 新大特性/架构变更：先在工作区 `specs/` 讨论评审 → 拍板后提炼进 `<docs>/adr/` + `<docs>/design/` + `<docs>/tasks/WPxx/README.md`；
-2. 逐包施工：针对当前要做的某一个 `WPxx`，在工作区 `plans/` 写精确 TDD 施工计划 → 按计划编码验证提交 → 完工后把改动摘要与验收结果回填 `<docs>/tasks/WPxx/README.md` 并更新受影响的 `<docs>/design/`。
+1. 新大特性/架构变更：先在工作区 `specs/` 讨论评审 → 拍板后提炼进 `<docs>/adr/` + `<docs>/design/` + `<docs>/tasks/WPxxxx/README.md`；
+2. 逐包施工：针对当前要做的某一个 `WPxxxx`，在工作区 `plans/` 写精确 TDD 施工计划 → 按计划编码验证提交 → 完工后把改动摘要与验收结果回填 `<docs>/tasks/WPxxxx/README.md` 并更新受影响的 `<docs>/design/`。
 
 ## 5. 登记清单
 
@@ -75,7 +75,7 @@
 
 - `docs/adr/` —— 架构决策记录（`README.md` 索引）。
 - `docs/design/` —— 核心领域详细设计（`README.md` 索引）。
-- `docs/tasks/` —— 工作包级方案、依赖与验收台账（`README.md` 总表 + `WPxx/README.md`）。
+- `docs/tasks/` —— 工作包级方案、依赖与验收台账（`README.md` 总表 + `WPxxxx/README.md`）。
 - `docs/runbooks/` —— 本地开发环境、运维与排错手册（`README.md` 索引）。
 
 **已登记的工作区** —— 第 2 层产物的合法落点：
@@ -101,5 +101,5 @@
 - 新文档编号为所属目录最大编号 +1；已有文档编号未变动；未私自推翻已采纳的 ADR。
 - 本次新增、删除、改名的文档，所属目录 `README.md` 索引（或总览文档地图）已同步。
 - 改动过的权威文档里，没有代码或配置能直接读出的事实，没有过程代码；链接未指向第 2 层工作区。
-- 涉及某个工作包施工完成的，已将改动摘要与实际验证结果回填至 `<docs>/tasks/WPxx/README.md`。
+- 涉及某个工作包施工完成的，已将改动摘要与实际验证结果回填至 `<docs>/tasks/WPxxxx/README.md`。
 - 第 1 节读过的文档和本次所涉模块文档里，没有被本次改动推翻的陈述；无法即时更新的已标废弃与取代者并清除了遗留废弃文档。
