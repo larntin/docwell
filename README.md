@@ -19,7 +19,7 @@ docwell 的核心就一句话：**唯一权威 + 可被发现 + 过时必处理*
 | 规格 | 模板文件 | 适用场景 | `<docs>/` 组织方式 | 特有治理规则 |
 |---|---|---|---|---|
 | **小型项目** | [`presets/small.md`](./presets/small.md)（同 [`docwell.md`](./docwell.md)） | 工具、单服务应用、原型验证、小中型单仓 | 扁平 `000_index.md` + `NNN_*.md` | 最轻零目录开销、三层产物模型 |
-| **大型 / 平台项目** | [`presets/platform.md`](./presets/platform.md) | 多模块平台、SaaS、AI 平台、长期协作系统 | 分层 `00~09` 总纲 + `adr/` + `design/` + `tasks/WPxxxx/` + `runbooks/`（每目录 `README.md` 索引） | ADR 只增不改、工作包台账（`tasks/WPxxxx`）与单包施工计划（`superpowers/plans`）清晰分工、仓库级项目技能约定 |
+| **大型 / 平台项目** | [`presets/platform.md`](./presets/platform.md) | 多模块平台、SaaS、AI 平台、长期协作系统 | 分层 `00~09` 总纲 + `adr/` + `design/` + `tasks/WPxxxx/{README.md, T-WPxxxx-nnn-*.md}` + `backlog.md` + `runbooks/` | ADR 只增不改、专题工作包（≤30 卡封包互链 + 路径隔离原子卡）与单卡施工计划（`superpowers/plans`）清晰分工、仓库级项目技能约定 |
 | **游戏型项目** | [`presets/game.md`](./presets/game.md) | Godot / Cocos Creator / Unity / 小游戏 | 扁平 `000_index.md` + `NNN_*.md`（兼容主策划表 `.xlsx` 与过渡草图 `.html`） | 四区模型（拆分 `.art/` 艺术中转与 `.tmp/`）、**Godot `.gdignore` 防扫描 + `*.uid`/`*.import` 成对入库**、Cocos `*.meta` 成对入库、策划表一数唯一家、方案确定期 `superseded` 历史总纲归档 |
 
 ## Quickstart
@@ -41,9 +41,9 @@ docwell 的核心就一句话：**唯一权威 + 可被发现 + 过时必处理*
 | **3A. ephemeral（游戏艺术中转）** | `.art/`（必 gitignore，不进引擎扫描） | 未定稿/原始美术、音乐、音效、骨骼源工程 | `.art/{refs,concepts,raw_sprites,rigs,audio,branding}/` |
 | **3B. ephemeral（通用临时产物）** | `.tmp/`（必 gitignore） | 本 session 消化完即扔 | grep 缓存、临时脚本、截图录屏、子代理草稿 |
 
-**关于大型项目 `docs/tasks/WPxxxx/` 与 `superpowers/plans/` 的关系**：
-- `docs/tasks/WPxxxx/README.md` 是**第 1 层持久里程碑台账**（记录工作包目标、范围、依赖、验收口径与完工结果，不写函数签名和逐行步骤）；
-- `superpowers/plans/` 是**第 2 层单包施工详图**（开工某一个 WP 时精确到文件路径、接口签名、TDD 失败测试与提交步骤；该 WP 完工后把结论回填至 `docs/tasks/WPxxxx/README.md`）。两者上下游互补、零重复。
+**关于大型项目 `docs/tasks/WPxxxx/` 任务卡包与 `superpowers/plans/` 的关系**：
+- `docs/tasks/WPxxxx/` 是**第 1 层持久任务卡包**：`WPxxxx/README.md` 统筹一期里程碑或长期专题（Phase 分层依赖图、允许修改路径表、交付短 SHA 索引，单包上限 ≤30 卡，满额封包并双向互链），`T-WPxxxx-nnn-<简述>.md` 定义单张卡的契约边界、允许修改路径、验收标准、验证命令与最终执行记录，不写函数签名和逐行步骤；未拆卡待办与延后 Minor 统一落 `docs/tasks/backlog.md`；
+- `superpowers/plans/` 是**第 2 层单卡施工详图**：开工某一张具体卡片（`T-WPxxxx-nnn`）时，精确到文件路径、接口签名、TDD 失败测试与 RED→GREEN 步骤；该卡完工后把结果与短 SHA 回填至对应卡片与 `WPxxxx/README.md`。两者上下游互补、零重复。
 
 ## 五条容易被低估的防腐规则
 
