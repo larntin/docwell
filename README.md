@@ -1,8 +1,8 @@
-# docwell
+# docwell v2.0
 
-> A drop-in Markdown ruleset that keeps AI-assisted projects' knowledge **single-source, discoverable, and non-rotting** — paste into any `CLAUDE.md` / `AGENTS.md`.
+> A drop-in Markdown ruleset that keeps AI-assisted projects' knowledge **single-source, discoverable, and non-rotting** — now with three tailored presets for **Small**, **Platform**, and **Game** projects.
 >
-> 一份可直接粘进 `CLAUDE.md` / `AGENTS.md` 的文档归一化规约 —— 让 AI 协作项目的知识唯一权威、可被发现、不腐烂。
+> 一套可直接粘进 `AGENTS.md` / `CLAUDE.md` 的文档归一化规约 —— 用同一套核心防腐原则，覆盖**小型项目、大型/平台项目、游戏型项目**三种规格。
 
 ## Why
 
@@ -12,61 +12,59 @@ AI 协作的项目有三个反复出现的病：
 2. **无法发现** —— 即使文档写好了，新 session 不知道去哪查，每次都重新推导。
 3. **静默腐烂** —— 代码改了，文档没同步，最后比没文档更误导人。
 
-docwell 是一份**最简规约**，把这三个问题一次性堵住。核心就一句话：**唯一权威 + 可被发现 + 过时必处理**。
+docwell 的核心就一句话：**唯一权威 + 可被发现 + 过时必处理**，并用**产物按寿命分层**堵住“过程稿污染正式文档”和“大体积素材/引擎缓存污染仓库”两类痛点。
+
+## 三种项目规格选型指南
+
+| 规格 | 模板文件 | 适用场景 | `<docs>/` 组织方式 | 特有治理规则 |
+|---|---|---|---|---|
+| **小型项目** | [`presets/small.md`](./presets/small.md)（同 [`docwell.md`](./docwell.md)） | 工具、单服务应用、原型验证、小中型单仓 | 扁平 `000_index.md` + `NNN_*.md` | 最轻零目录开销、三层产物模型 |
+| **大型 / 平台项目** | [`presets/platform.md`](./presets/platform.md) | 多模块平台、SaaS、AI 平台、长期协作系统 | 分层 `00~09` 总纲 + `adr/` + `design/` + `tasks/WPxx/` + `runbooks/`（每目录 `README.md` 索引） | ADR 只增不改、工作包台账（`tasks/WPxx`）与单包施工计划（`superpowers/plans`）清晰分工、仓库级项目技能约定 |
+| **游戏型项目** | [`presets/game.md`](./presets/game.md) | Godot / Cocos Creator / Unity / 小游戏 | 扁平 `000_index.md` + `NNN_*.md`（兼容主策划表 `.xlsx` 与过渡草图 `.html`） | 四区模型（拆分 `.art/` 艺术中转与 `.tmp/`）、**Godot `.gdignore` 防扫描 + `*.uid`/`*.import` 成对入库**、Cocos `*.meta` 成对入库、策划表一数唯一家、方案确定期 `superseded` 历史总纲归档 |
 
 ## Quickstart
 
-1. 把 `.tmp/` 加进项目 `.gitignore`（规约第 3 层产物的落点，绝不进版本库）。
-2. 打开 [`docwell.md`](./docwell.md)，整段复制，粘到项目根 `CLAUDE.md` 或 `AGENTS.md` 顶部，并删掉原文件里与之重复或冲突的旧规则。原文件已有必须最先执行的元规则（如“先读某文件”）时，粘在它之后。
-3. **只改第 5 节**：
-   - 知识根目录：默认 `docs/`。`docs/` 已被上游或其它来源占用时（典型是 fork 项目），换成本项目独占的目录。
-   - 工作区：把实际使用的 skill/workflow（OpenSpec / Superpowers / 等）登记上去，没用到的删掉。
-   - 外部维护路径：上游 fork 的原有文档、vendored 代码等不归本项目管的文档登记在这里，AI 不会去合并或改写它们。
+1. 按上表选一份最贴合项目的规格文件，整段粘进项目根 `AGENTS.md`（若同时使用 Claude Code，根 `CLAUDE.md` 写单行 `@AGENTS.md` 保持单源）。
+2. **只改第 5 节（登记清单）**：登记知识根目录、实际启用的目录/工作区与外部维护路径。
+3. 把对应的忽略项加入项目 `.gitignore`：
+   - **通用必加**：`.tmp/`、`.superpowers/`
+   - **游戏项目必加**：`.art/`（未定稿美术/音频/骨骼中转区）、`*.blend1`；Godot 加 `.godot/`（并在扫描树内非资产目录放空文件 `.gdignore`，**切勿忽略 `*.uid` 和 `*.import`**）；Cocos 加 `library/`、`temp/`、`local/`、`profiles/`、`build/`（**切勿忽略 `*.meta`**）。
+4. 按所选规格建立索引入口（小型/游戏建 `docs/000_index.md`；大型/平台建 `docs/00-项目概述.md` 与各启用子目录的 `README.md`）。
+5. 提交。后续所有 AI session 会自动按第 1 节起手检索、按第 6 节收尾自检。
 
-   其余各节通用，不必改。
-4. 在知识根目录下建 `000_index.md` 作为文档索引入口。
-5. 提交。后续 AI session 读到根 `CLAUDE.md` 时会自动遵守，并在任务结束前按规约第 6 节自检。
+## 核心模型：产物分层与边界
 
-## 核心模型：三层中间产物
+| 层 | 落点 | 判定 | 典型 |
+|---|---|---|---|
+| **1. durable** | `docs/`（以及游戏正式运行时 `assets/`） | 任务结束后仍长期有效，未来 session 反复查阅 | 总纲、ADR、模块设计、工作包验收台账、排错手册 |
+| **2. working** | 第 5 节**已登记**的工作区 | 由 skill/workflow 托管的阶段性产物 | `superpowers/{specs,plans,notes}/`、`.superpowers/`（gitignore）、游戏 3D 源工程 `models/` |
+| **3A. ephemeral（游戏艺术中转）** | `.art/`（必 gitignore，不进引擎扫描） | 未定稿/原始美术、音乐、音效、骨骼源工程 | `.art/{refs,concepts,raw_sprites,rigs,audio,branding}/` |
+| **3B. ephemeral（通用临时产物）** | `.tmp/`（必 gitignore） | 本 session 消化完即扔 | grep 缓存、临时脚本、截图录屏、子代理草稿 |
 
-docwell 最独特的一条 —— 把「AI 产出的东西去哪」严格分三层，判据是**寿命**：
+**关于大型项目 `docs/tasks/WPxx/` 与 `superpowers/plans/` 的关系**：
+- `docs/tasks/WPxx/README.md` 是**第 1 层持久里程碑台账**（记录工作包目标、范围、依赖、验收口径与完工结果，不写函数签名和逐行步骤）；
+- `superpowers/plans/` 是**第 2 层单包施工详图**（开工某一个 WP 时精确到文件路径、接口签名、TDD 失败测试与提交步骤；该 WP 完工后把结论回填至 `docs/tasks/WPxx/README.md`）。两者上下游互补、零重复。
 
-| 层 | 去哪 | 判定 | 典型 |
-|----|------|------|------|
-| **1. durable** | `docs/` | 未来 session 会反复查阅 | 架构决策、踩坑记录、约定 |
-| **2. working** | 规约第 5 节**已登记**的 skill 工作区 | 由某个 skill/workflow 托管的阶段性产物 | OpenSpec `openspec/changes/<id>/`、Superpowers `specs/`/`plans/`/`notes/` |
-| **3. ephemeral** | 项目 `.tmp/`（gitignore） | 本 session 消化完即扔 | 单次 grep 缓存、subagent 中间文本 |
+## 五条容易被低估的防腐规则
 
-这套划分解决了「AI 没完没了在仓库里建 `plan.md`」的常见痛点，同时不掐死 OpenSpec / Superpowers 这些把工作产物放仓库的成熟技能。**未登记的目录不是工作区** —— 想加新技能，去第 5 节登记，而不是改正文。
-
-细节见 [`docwell.md`](./docwell.md) 第 4、5 节。
-
-## 另外五条容易被低估的规则
-
-- **`000_index.md` 强制同步** —— 扁平目录超过几十篇后，只靠 grep 必然漏。新增/删除/改名文档必须同一次改动内更新索引。
-- **编号永不重排** —— 撞号时后来者取下一个空号。重排会让所有外部引用集体失效，代价远大于编号连续的收益。
-- **只写代码里读不出来的东西** —— 函数签名、目录结构、依赖清单一律不写进 `docs/`。这类内容腐烂最快，是「文档比没文档更糟」的主要来源。
-- **一文一事** —— 一篇文档只讲清一件事，标题一句话就能概括全文；提到别处已讲清的内容，写一句话加链接，不复述。文档内聚，人和 AI 只看标题和索引就能判断该不该读。
-- **过程代码不进 `docs/`** —— AI 在设计、实现过程中写的代码样例、实现草稿、伪代码，应该留在 OpenSpec / Superpowers 的设计或任务文档里，不要随结论搬进架构、设计、模块文档。`docs/` 只用文字、表格、图来讲结构和决策；只有外部协议格式、踩坑最小复现、需要原样执行的命令这三类，才允许贴不超过 15 行的片段。
+- **索引强制同步** —— 新增/删除/改名文档，同一次改动内必更索引（扁平 `000_index.md` 或分层子目录 `README.md`）。
+- **编号永不重排** —— 撞号时后来者顺延。重排会让所有外部引用集体失效。
+- **只写代码里读不出来的东西** —— 函数签名、目录树、依赖清单一律不写进 `docs/`。
+- **一文一事** —— 一篇文档只讲清一件事；提到别处已讲清的内容，写一句话加相对链接，不复述。
+- **过程代码不进 `docs/`** —— 实现草稿、代码样例、伪代码留在第 2 层工作区；`docs/` 只用文字、表格、图讲结构、边界与理由（仅外部协议、踩坑最小复现、运维命令三类允许 ≤15 行脱敏片段）。
 
 ## 文件结构
 
-```
+```text
 docwell/
-├── README.md      # 本文
-├── docwell.md     # 通用规约（粘贴到 CLAUDE.md / AGENTS.md）
+├── README.md            # 本文（选型指南与快速上手）
+├── docwell.md           # 默认入口（等价于 presets/small.md，向后兼容）
+├── presets/
+│   ├── small.md         # 小型项目规格（扁平索引版）
+│   ├── platform.md      # 大型 / 平台项目规格（分层 ADR + Design + WP Tasks 版）
+│   └── game.md          # 游戏型项目规格（.art/ 隔离 + Godot .gdignore/.uid + 策划表分工版）
 └── LICENSE
 ```
-
-## 适用范围
-
-- 任何期望长期维护、多人协作的项目。
-- 尤其适合**大量使用 Claude Code / Codex / Cursor 等 AI 协作**的项目，这些 AI 在没有约束时最爱散写 `.md` 文件。
-- 不适合一次性脚本仓库或纯玩具项目 —— 规约本身的心智开销不值得。
-
-## 贡献
-
-有更好的分层、更简洁的表述、发现反例都欢迎 issue / PR。规约文件本身追求**最短、最不容易被 AI 误解、最容易粘贴**，不追求覆盖所有边缘情况。
 
 ## License
 
